@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>0_0</title>
+
+<link rel="icon" type="image/png" href="https://i.pinimg.com/736x/c0/63/32/c06332b424e199f80eca0dea00210e01.jpg">
+
+<style>
+html,body{
+margin:0;
+padding:0;
+background:#050505;
+overflow:hidden;
+font-family:monospace;
+color:#fff;
+cursor:none;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+}
+
+#ascii{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:10px;
+line-height:10px;
+white-space:pre;
+text-align:center;
+filter:drop-shadow(0 0 12px #aaa);
+}
+
+#floating{
+position:absolute;
+top:22%;
+width:100%;
+text-align:center;
+font-size:14px;
+opacity:0.5;
+}
+
+#title{
+position:absolute;
+top:10px;
+width:100%;
+text-align:center;
+opacity:0.7;
+}
+
+#steam{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:40px;
+height:40px;
+cursor:pointer;
+opacity:0.8;
+transition:0.3s;
+}
+#steam:hover{
+transform:translateX(-50%) scale(1.2);
+opacity:1;
+}
+
+.cursor{
+position:fixed;
+width:22px;
+height:22px;
+border-radius:50%;
+pointer-events:none;
+background:radial-gradient(circle, rgba(255,255,255,0.6), rgba(200,200,200,0.3), transparent);
+mix-blend-mode:difference;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div id="title">0_0</div>
+<div id="floating"></div>
+<div id="ascii"></div>
+
+<img id="steam" src="https://www.pngplay.com/wp-content/uploads/13/Steam-Logo-PNG-HD-Quality.png">
+
+<div class="cursor" id="cursor"></div>
+
+<script>
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+for(let i=0;i<120;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+vx:(Math.random()-0.5)*1,
+vy:(Math.random()-0.5)*1
+});
+}
+
+function bg(){
+ctx.fillStyle="rgba(0,0,0,0.2)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+p.x+=p.vx;
+p.y+=p.vy;
+
+if(p.x<0||p.x>canvas.width)p.vx*=-1;
+if(p.y<0||p.y>canvas.height)p.vy*=-1;
+
+ctx.fillStyle="white";
+ctx.fillRect(p.x,p.y,2,2);
+
+particles.forEach(p2=>{
+let dx=p.x-p2.x;
+let dy=p.y-p2.y;
+let dist=Math.sqrt(dx*dx+dy*dy);
+if(dist<100){
+ctx.strokeStyle="rgba(255,255,255,0.05)";
+ctx.beginPath();
+ctx.moveTo(p.x,p.y);
+ctx.lineTo(p2.x,p2.y);
+ctx.stroke();
+}
+});
+});
+
+requestAnimationFrame(bg);
+}
+bg();
+
+const text="ZINNYXX";
+const density=6;
+let parts=[];
+
+function init(){
+parts=[];
+let off=document.createElement("canvas");
+let octx=off.getContext("2d");
+off.width=800;
+off.height=200;
+
+octx.fillStyle="#fff";
+octx.font="bold 140px monospace";
+octx.textAlign="center";
+octx.fillText(text,400,140);
+
+let data=octx.getImageData(0,0,800,200).data;
+
+for(let y=0;y<200;y+=density){
+for(let x=0;x<800;x+=density){
+let i=(y*800+x)*4;
+if(data[i]>128){
+parts.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+tx:x+canvas.width/2-400,
+ty:y+canvas.height/2-100
+});
+}
+}
+}
+}
+init();
+
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&";
+
+function draw(){
+ctx.font="10px monospace";
+
+parts.forEach(p=>{
+p.x+=(p.tx-p.x)*0.06;
+p.y+=(p.ty-p.y)*0.06;
+
+ctx.fillStyle="white";
+ctx.fillText(chars[Math.floor(Math.random()*chars.length)],p.x,p.y);
+});
+
+requestAnimationFrame(draw);
+}
+draw();
+
+const cursor=document.getElementById("cursor");
+let mx=0,my=0,cx=0,cy=0;
+
+document.addEventListener("mousemove",e=>{
+mx=e.clientX;
+my=e.clientY;
+});
+
+function cursorAnim(){
+cx+=(mx-cx)*0.2;
+cy+=(my-cy)*0.2;
+
+cursor.style.left=cx+"px";
+cursor.style.top=cy+"px";
+
+requestAnimationFrame(cursorAnim);
+}
+cursorAnim();
+
+const phrases=[
+"кто то действительно это читает?",
+"уксус слаще сахара в 12 раз",
+"а беброс с читами играет",
+"а ты знал что кефир это паста?",
+"* да я сам не знал"
+];
+
+let p=0;
+setInterval(()=>{
+p=(p+1)%phrases.length;
+document.getElementById("floating").textContent=phrases[p];
+},2500);
+
+const faces=["0_0","-_-"];
+let f=0;
+setInterval(()=>{
+f=(f+1)%faces.length;
+document.title=faces[f];
+document.getElementById("title").textContent=faces[f];
+},1500);
+
+document.getElementById("steam").onclick=()=>{
+window.open("https://steamcommunity.com/id/zinnyxx/");
+};
+
+window.onresize=()=>{
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+init();
+};
+</script>
+
+</body>
+</html>
